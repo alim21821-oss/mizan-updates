@@ -1,0 +1,15 @@
+# daily.ps1 fetches and signs on the owner's computer (sjc.iq blocks cloud servers).
+# This only tells the owner what arrived, by opening an issue GitHub emails to them.
+name: New rulings
+on:
+  push:
+    branches: [main]
+    paths: [reports/latest.md]
+permissions: { issues: write }
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh issue create --title "قرارات جديدة $(date -u +%F)" --body-file reports/latest.md
