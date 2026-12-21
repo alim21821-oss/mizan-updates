@@ -1,0 +1,7 @@
+{
+  "name": "mizan-updates",
+  "private": true,
+  "type": "module",
+  "description": "Signed Cassation ruling updates for the Mizan app, from sjc.iq",
+  "dependencies": { "@noble/curves": "2.5.1", "@noble/hashes": "2.5.1" }
+}
