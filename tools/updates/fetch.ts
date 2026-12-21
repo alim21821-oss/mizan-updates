@@ -1,7 +1,7 @@
 /**
  * Daily: finds Cassation rulings that sjc.iq published since the last run, signs a new manifest.
  * Usage: MIZAN_SIGN_KEY=<hex> node tools/updates/fetch.ts <site-dir> [pages-per-category]
- * Writes <site-dir>/manifest.json, <site-dir>/sjc/*.json and, when something is new, <site-dir>/../report.md.
+ * Writes <site-dir>/manifest.json (every run, as a heartbeat), <site-dir>/sjc/*.json and, when something is new, <site-dir>/../report.md.
  * Polite: one request at a time, a pause between them, stops after repeated errors.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -44,10 +44,11 @@ for (const id of fresh.sort((a, b) => a - b)) {
   if (p) { known.set(id, p); added.push(p); } else console.warn('not a ruling page', id);
 }
 console.log(`${known.size} rulings, ${added.length} new`);
-if (!added.length) process.exit(0);
 
 const files = packYears([...known.values()]);
 for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
+// Signed even when nothing is new: its date tells the app this publisher is alive, so it need not read sjc.iq itself.
 writeFileSync(join(dir, 'manifest.json'), JSON.stringify(signManifest(files, oldSeq + 1, new Date().toISOString(), key)));
+if (!added.length) process.exit(0);
 writeFileSync(join(dir, '..', 'report.md'), `${added.length} قراراً جديداً من محكمة التمييز الاتحادية (sjc.iq):\n\n`
   + added.map(p => `- [${p.kind} · ${p.no}](${sjcViewUrl(p.id)}) · ${p.date}\n  ${p.p.slice(0, 200)}`).join('\n') + '\n');

@@ -13,12 +13,11 @@ try {
   Remove-Item report.md -ErrorAction SilentlyContinue
   node tools/updates/fetch.ts site $Pages
   if ($LASTEXITCODE -ne 0) { throw "fetch failed ($LASTEXITCODE)" }
-  if (Test-Path report.md) {
-    Move-Item report.md reports\latest.md -Force
-    git add site reports
-    git commit --quiet -m "Rulings $(Get-Date -Format yyyy-MM-dd)"
-    git push --quiet
-  }
+  if (Test-Path report.md) { Move-Item report.md reports\latest.md -Force }
+  # The manifest is re-signed every day, so there is always something to publish.
+  git add site reports
+  git commit --quiet -m "Rulings $(Get-Date -Format yyyy-MM-dd)"
+  git push --quiet
 } finally {
   Remove-Item Env:\MIZAN_SIGN_KEY -ErrorAction SilentlyContinue
   Stop-Transcript | Out-Null

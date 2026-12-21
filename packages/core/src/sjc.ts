@@ -66,3 +66,15 @@ export function sjcView(html: string, id: number): Principle | null {
   const ok = /^\d{1,2}$/.test(d) && /^\d{1,2}$/.test(m) && /^\d{4}$/.test(y) && +m >= 1 && +m <= 12;
   return { id, kind, no, date: d && m && y ? `${d}/${m}/${y}` : '', k: ok ? `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}` : '', court, p, x };
 }
+
+/**
+ * Rulings published on sjc.iq that `known` lacks: the first page of every category, then each unseen ruling,
+ * at most `limit` of them. `get` fetches a URL as text and may throw; a failure stops the whole run.
+ */
+export async function sjcLatest(get: (url: string) => Promise<string>, known: Set<number>, limit = 40): Promise<Principle[]> {
+  const ids: number[] = [];
+  for (const c of SJC_CATS) for (const id of sjcIds(await get(sjcListUrl(c)))) if (!known.has(id) && !ids.includes(id)) ids.push(id);
+  const out: Principle[] = [];
+  for (const id of ids.slice(0, limit)) { const p = sjcView(await get(sjcViewUrl(id)), id); if (p) out.push(p); }
+  return out;
+}
